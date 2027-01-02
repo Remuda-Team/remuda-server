@@ -70,7 +70,10 @@ class Listener {
   std::map<std::uint32_t, bool> connections_;  // true: this side closed it
 };
 
-// Gives the IP address with the port for a name such as play.example.com:30120. Empty if there is none. It can take some seconds.
+constexpr std::uint16_t kDefaultPort = 30120;
+
+// Gives the IP address with the port for a name such as play.example.com:30120. Without a port, it uses the standard port.
+// Empty if there is none. It can take some seconds.
 std::string Resolve(const std::string& address);
 
 }  // namespace remuda::net

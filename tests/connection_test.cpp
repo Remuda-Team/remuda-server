@@ -102,5 +102,8 @@ TEST_CASE("an address that is not correct closes at once, and names become numbe
   CHECK(net::Client("127.0.0.1").Current() == net::Client::State::Closed);
   CHECK(net::Resolve("localhost:30120") == "127.0.0.1:30120");
   CHECK(net::Resolve("192.168.1.20:4000") == "192.168.1.20:4000");
+  CHECK(net::Resolve("192.168.1.20") == "192.168.1.20:30120");  // without a port: the standard port
+  CHECK(net::Resolve("192.168.1.20:") == "");
+  CHECK(net::Resolve("") == "");
   CHECK(net::Resolve("no-such-name.invalid:1") == "");
 }

@@ -1,4 +1,4 @@
-# The vcpkg recipe of version 1.6.1 with one change: Protobuf_USE_STATIC_LIBS.
+# From github.com/microsoft/vcpkg, MIT License (see ../LICENSE.txt). The recipe of version 1.6.1 with one change: Protobuf_USE_STATIC_LIBS.
 # Without it, a static build expects a protobuf DLL and does not link.
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH

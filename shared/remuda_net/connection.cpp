@@ -191,13 +191,15 @@ void Listener::Poll() {
 }
 
 std::string Resolve(const std::string& address) {
-  const auto colon = address.rfind(':');
-  if (colon == std::string::npos || !StartNetwork()) return {};  // StartNetwork also starts Winsock
+  const auto colon = address.find(':');
+  const std::string host = address.substr(0, colon);
+  const std::string port = colon == std::string::npos ? std::to_string(kDefaultPort) : address.substr(colon + 1);
+  if (host.empty() || port.empty() || !StartNetwork()) return {};  // StartNetwork also starts Winsock
   addrinfo wanted{};
   wanted.ai_family = AF_INET;
   wanted.ai_socktype = SOCK_DGRAM;
   addrinfo* list = nullptr;
-  if (getaddrinfo(address.substr(0, colon).c_str(), address.substr(colon + 1).c_str(), &wanted, &list) != 0 || !list) return {};
+  if (getaddrinfo(host.c_str(), port.c_str(), &wanted, &list) != 0 || !list) return {};
   SteamNetworkingIPAddr ip;
   ip.Clear();
   const auto* first = reinterpret_cast<const sockaddr_in*>(list->ai_addr);
