@@ -71,6 +71,12 @@ void Server::OnTick(Time now) {
   for (const ConnectionId id : late) Close(id, connections_.at(id), "no player after 10 seconds");
 }
 
+std::vector<ConnectionId> Server::Connections() const {
+  std::vector<ConnectionId> ids;
+  for (const auto& [id, connection] : connections_) ids.push_back(id);
+  return ids;
+}
+
 std::uint16_t Server::PlayerCount() const {
   return static_cast<std::uint16_t>(std::ranges::count_if(connections_, [](const auto& item) { return item.second.player != 0; }));
 }

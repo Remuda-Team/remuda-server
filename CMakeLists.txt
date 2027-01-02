@@ -13,7 +13,9 @@ function(remuda_server_options target)
 endfunction()
 
 # The client uses this library too.
-add_library(remuda_net STATIC shared/remuda_net/messages.cpp)
+find_package(GameNetworkingSockets CONFIG REQUIRED)
+add_library(remuda_net STATIC shared/remuda_net/connection.cpp shared/remuda_net/messages.cpp)
+target_link_libraries(remuda_net PRIVATE GameNetworkingSockets::static ws2_32)
 target_include_directories(remuda_net PUBLIC shared)
 remuda_server_options(remuda_net)
 
@@ -25,16 +27,22 @@ if(PROJECT_IS_TOP_LEVEL)
   FetchContent_Declare(doctest GIT_REPOSITORY https://github.com/doctest/doctest.git GIT_TAG v2.4.12 GIT_SHALLOW ON)
   FetchContent_MakeAvailable(doctest)
 
-  add_library(remuda_server_rules STATIC src/server.cpp)
+  find_package(pugixml CONFIG REQUIRED)
+  add_library(remuda_server_rules STATIC src/server.cpp src/settings.cpp)
   target_include_directories(remuda_server_rules PUBLIC src)
-  target_link_libraries(remuda_server_rules PUBLIC remuda_net)
+  target_link_libraries(remuda_server_rules PUBLIC remuda_net PRIVATE pugixml::pugixml)
   remuda_server_options(remuda_server_rules)
 
+  add_executable(remuda-server src/main.cpp)
+  target_link_libraries(remuda-server PRIVATE remuda_server_rules)
+  remuda_server_options(remuda-server)
+
   enable_testing()
-  add_executable(remuda-server-tests tests/main.cpp tests/messages_test.cpp tests/server_test.cpp)
+  add_executable(remuda-server-tests 
+    tests/main.cpp tests/connection_test.cpp tests/messages_test.cpp tests/server_test.cpp tests/settings_test.cpp)
   target_link_libraries(remuda-server-tests PRIVATE remuda_server_rules doctest::doctest)
   remuda_server_options(remuda-server-tests)
-  foreach(suite messages server)
+  foreach(suite connection messages server settings)
     add_test(NAME ${suite} COMMAND remuda-server-tests "--source-file=*${suite}_test.cpp")
   endforeach()
 endif()

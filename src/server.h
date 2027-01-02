@@ -42,6 +42,7 @@ class Server {
   void OnTick(Time now);
 
   std::uint16_t PlayerCount() const;
+  std::vector<ConnectionId> Connections() const;
   // The text of the command "status".
   std::string Status() const;
 

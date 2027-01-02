@@ -1,0 +1,10 @@
+{
+  "name": "remuda-server",
+  "version": "0.1.0",
+  "builtin-baseline": "c8b2c911a0c441a521b057dd45ec25379d385cc0",
+  "dependencies": [
+    { "name": "gamenetworkingsockets", "default-features": false },
+    "lua",
+    "pugixml"
+  ]
+}
